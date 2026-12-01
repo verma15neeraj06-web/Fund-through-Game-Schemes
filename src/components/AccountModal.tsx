@@ -11,7 +11,7 @@ interface AccountModalProps {
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword, onClose, onUpdateProfile, onSwitchRole }) => {
-  const [authMode, setAuthMode] = useState<'login' | 'register' | 'edit' | 'admin'>('edit');
+  const [authMode, setAuthMode] = useState<'login' | 'register' | 'admin'>('login');
 
   // Login state
   const [loginEmail, setLoginEmail] = useState(user.email || '');
@@ -106,21 +106,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
             </div>
             <div>
               <h3 className="text-xl font-black text-white">
-                {authMode === 'admin' ? 'Ex Site Quality Manager Portal' : authMode === 'register' ? 'Global Consumer Registration' : authMode === 'edit' ? 'Edit Previous User Registration Details' : 'Consumer Login'}
+                {authMode === 'admin' ? 'Ex Site Quality Manager Portal' : authMode === 'register' ? 'Global Consumer Registration' : 'Consumer Login'}
               </h3>
               <p className="text-xs text-slate-400">
-                {authMode === 'edit' ? `Currently editing profile for: ${name || 'User'}` : 'CoinStream 195-Country Payout Network'}
+                CoinStream 195-Country Payout Network
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-1 bg-slate-800 p-1 rounded-xl">
-            <button
-              onClick={() => setAuthMode('edit')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'edit' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'}`}
-            >
-              Profile / Edit
-            </button>
             <button
               onClick={() => setAuthMode('login')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'login' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'}`}
@@ -192,12 +186,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
           </form>
         )}
 
-        {/* Auth Mode: Register or Edit Previous User Registration Details */}
-        {(authMode === 'register' || authMode === 'edit') && (
+        {/* Auth Mode: Register */}
+        {authMode === 'register' && (
           <form onSubmit={handleSaveProfile} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
             <div className="bg-amber-950/30 border border-amber-800/50 p-4 rounded-2xl mb-2">
               <span className="text-xs font-bold text-amber-400 block mb-1">
-                {authMode === 'edit' ? 'Previous User Registration Details (Editable)' : 'Complete Global Consumer Registration'}
+                Complete Global Consumer Registration
               </span>
               <p className="text-[11px] text-slate-300">
                 All previous registration information (Name, Email, Gender, Age, Occupation, Mobile, Address, City, State, Country, Nominee, PIN, Bank details) is pre-filled below and can be viewed or updated at any time.
@@ -392,10 +386,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
               {saved ? (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Profile & Payout Details Saved!</span>
+                  <span>Submitted for Registration Successfully!</span>
                 </>
               ) : (
-                <span>Save Profile & Registration Details</span>
+                <span>Submit for Registration</span>
               )}
             </button>
           </form>
