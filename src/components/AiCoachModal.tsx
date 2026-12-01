@@ -24,20 +24,26 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({ user, onClose, setAc
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userStats: user }),
       });
+      if (!res.ok) {
+        throw new Error('Failed to fetch from coach API');
+      }
       const data = await res.json();
-      if (data.tips && data.tips.length > 0) {
+      if (data.tips && Array.isArray(data.tips) && data.tips.length > 0) {
         setTips(data.tips);
       } else {
         setTips([
           'Play the AI Daily Trivia challenge daily for quick 500 coin bonuses.',
           'Invite friends using your unique referral link to earn 1,000 coins per friend.',
           'Keep your login streak active every day to claim bonus rewards.',
+          'Reach the $50 payout threshold to unlock direct bank transfers.',
         ]);
       }
     } catch (e) {
-      console.error(e);
+      console.error('Coach fallback:', e);
       setTips([
-        'Complete high-yield arcade games to reach your $50 bank payout threshold faster.',
+        'Play high-yield arcade games like Fortune Spin and AI Trivia to reach your $50 bank payout threshold faster.',
+        'Link your verified bank account in the Bank & Payouts tab to enable direct ACH / wire transfers.',
+        'Maintain your daily login streak to claim bonus coins every single day.',
       ]);
     } finally {
       setLoading(false);
@@ -89,7 +95,7 @@ export const AiCoachModal: React.FC<AiCoachModalProps> = ({ user, onClose, setAc
                 onClose();
                 setActiveTab('arcade');
               }}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg shadow-purple-600/25 transition-all flex items-center justify-center space-x-2"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-extrabold text-sm shadow-lg shadow-purple-600/25 transition-all flex items-center justify-center space-x-2"
             >
               <span>Play Arcade Games Now</span>
               <ArrowRight className="w-4 h-4" />

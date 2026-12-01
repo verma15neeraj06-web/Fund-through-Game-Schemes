@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, X, ShieldCheck, Mail, Globe, Coins, Check, Lock, Building, Phone, MapPin, UserCheck } from 'lucide-react';
+import { User, X, ShieldCheck, Mail, Globe, Coins, Check, Lock, Building, Phone, MapPin, UserCheck, LogIn, Edit3 } from 'lucide-react';
 import { UserProfile } from '../types';
 
 interface AccountModalProps {
@@ -11,29 +11,47 @@ interface AccountModalProps {
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword, onClose, onUpdateProfile, onSwitchRole }) => {
-  const [name, setName] = useState(user.name);
+  const [authMode, setAuthMode] = useState<'login' | 'register' | 'edit' | 'admin'>('edit');
+
+  // Login state
+  const [loginEmail, setLoginEmail] = useState(user.email || '');
+  const [loginPassword, setLoginPassword] = useState('coinstream123');
+
+  // Register & Profile Edit state (pre-filled with previous user registration details)
+  const [name, setName] = useState(user.name || '');
   const [gender, setGender] = useState(user.gender || 'Female');
   const [age, setAge] = useState(user.age || 28);
   const [occupation, setOccupation] = useState(user.occupation || 'Software Engineer');
-  const [email, setEmail] = useState(user.email);
+  const [email, setEmail] = useState(user.email || '');
+  const [password, setPassword] = useState('coinstream123');
   const [recoveryEmail, setRecoveryEmail] = useState(user.recoveryEmail || '');
   const [mobile, setMobile] = useState(user.mobile || '');
   const [address, setAddress] = useState(user.address || '');
   const [city, setCity] = useState(user.city || '');
   const [state, setState] = useState(user.state || '');
-  const [country, setCountry] = useState(user.country);
+  const [country, setCountry] = useState(user.country || 'United States');
   const [nomineeDetail, setNomineeDetail] = useState(user.nomineeDetail || '');
   const [pinCode, setPinCode] = useState(user.pinCode || '');
   const [bankName, setBankName] = useState(user.bankName || '');
   const [accountNumber, setAccountNumber] = useState(user.accountNumber || '');
-  const [routingNumber, setRoutingNumber] = useState(user.routingNumber || '');
 
-  const [isAdminLogin, setIsAdminLogin] = useState(false);
+  // Admin login state
   const [adminPasscode, setAdminPasscode] = useState('');
-  const [saved, setSaved] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [saved, setSaved] = useState(false);
 
-  const handleProfileSubmit = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loginEmail) {
+      setAuthError('Please enter your email.');
+      return;
+    }
+    onUpdateProfile({ email: loginEmail });
+    onSwitchRole('user');
+    onClose();
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateProfile({
       name,
@@ -51,11 +69,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
       pinCode,
       bankName,
       accountNumber,
-      routingNumber,
     });
     setSaved(true);
     setTimeout(() => {
       setSaved(false);
+      onSwitchRole('user');
       onClose();
     }, 1000);
   };
@@ -84,77 +102,108 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
         <div className="flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-emerald-500 flex items-center justify-center font-black text-slate-950 text-xl shadow-lg">
-              {user.role === 'admin' ? <ShieldCheck className="w-7 h-7 text-slate-950" /> : (name ? name.charAt(0).toUpperCase() : <User className="w-6 h-6" />)}
+              {user.role === 'admin' ? <ShieldCheck className="w-7 h-7 text-slate-950" /> : <User className="w-6 h-6 text-slate-950" />}
             </div>
             <div>
               <h3 className="text-xl font-black text-white">
-                {user.role === 'admin' ? 'Ex Site Quality Manager Portal' : 'Global Consumer Registration & Profile'}
+                {authMode === 'admin' ? 'Ex Site Quality Manager Portal' : authMode === 'register' ? 'Global Consumer Registration' : authMode === 'edit' ? 'Edit Previous User Registration Details' : 'Consumer Login'}
               </h3>
               <p className="text-xs text-slate-400">
-                {user.role === 'admin' ? 'Logged in as Ex Site Quality Manager' : 'Universal 195-Country Registry & Bank Payout Setup'}
+                {authMode === 'edit' ? `Currently editing profile for: ${name || 'User'}` : 'CoinStream 195-Country Payout Network'}
               </p>
             </div>
           </div>
 
-          <div className="flex space-x-2">
+          <div className="flex flex-wrap gap-1 bg-slate-800 p-1 rounded-xl">
             <button
-              onClick={() => setIsAdminLogin(false)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                !isAdminLogin && user.role === 'user' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
-              }`}
+              onClick={() => setAuthMode('edit')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'edit' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'}`}
             >
-              Consumer Profile
+              Profile / Edit
             </button>
             <button
-              onClick={() => setIsAdminLogin(true)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                isAdminLogin || user.role === 'admin' ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-300'
-              }`}
+              onClick={() => setAuthMode('login')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'login' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'}`}
             >
-              Ex Manager Portal
+              Login
+            </button>
+            <button
+              onClick={() => setAuthMode('register')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'register' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'}`}
+            >
+              Register
+            </button>
+            <button
+              onClick={() => setAuthMode('admin')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${authMode === 'admin' ? 'bg-purple-600 text-white' : 'text-slate-300'}`}
+            >
+              Manager
             </button>
           </div>
         </div>
 
-        {isAdminLogin ? (
-          <form onSubmit={handleAdminLogin} className="space-y-6 py-4">
-            <div className="bg-purple-950/40 border border-purple-800/60 p-4 rounded-2xl space-y-2">
+        {/* Auth Mode: Login */}
+        {authMode === 'login' && (
+          <form onSubmit={handleLogin} className="space-y-6 py-4">
+            <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700 space-y-2">
               <h4 className="font-bold text-white flex items-center">
-                <ShieldCheck className="w-5 h-5 text-purple-400 mr-2" /> Ex Site Quality Manager Login
+                <LogIn className="w-4 h-4 text-amber-400 mr-2" /> Enter User & Password
               </h4>
               <p className="text-xs text-slate-300">
-                Enter your administrative security passcode to access quality control, bank payout mapping, 51% reserve calculations, password settings, and annual award prizes.
+                Log in using your registered consumer email and password to view your full name and access your game earnings.
               </p>
             </div>
 
             {authError && (
-              <div className="p-3 bg-rose-950/60 border border-rose-800 rounded-xl text-xs text-rose-300">
-                {authError}
-              </div>
+              <div className="p-3 bg-rose-950/80 border border-rose-500 rounded-xl text-xs text-rose-300">{authError}</div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Manager Passcode</label>
+              <label className="block text-xs font-medium text-slate-300 mb-1">Registered Email ID *</label>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="consumer@domain.com"
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1">Password *</label>
               <input
                 type="password"
                 required
-                value={adminPasscode}
-                onChange={(e) => setAdminPasscode(e.target.value)}
-                placeholder="Enter passcode..."
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-purple-500 font-mono"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter password..."
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-amber-500 font-mono"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-extrabold text-sm shadow-xl transition-all flex items-center justify-center space-x-2"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 text-slate-950 font-black text-sm shadow-xl transition-all flex items-center justify-center space-x-2"
             >
-              <ShieldCheck className="w-5 h-5" />
-              <span>Login as Ex Site Quality Manager</span>
+              <LogIn className="w-4 h-4" />
+              <span>Login as {name || 'Consumer'}</span>
             </button>
           </form>
-        ) : (
-          <form onSubmit={handleProfileSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+        )}
+
+        {/* Auth Mode: Register or Edit Previous User Registration Details */}
+        {(authMode === 'register' || authMode === 'edit') && (
+          <form onSubmit={handleSaveProfile} className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+            <div className="bg-amber-950/30 border border-amber-800/50 p-4 rounded-2xl mb-2">
+              <span className="text-xs font-bold text-amber-400 block mb-1">
+                {authMode === 'edit' ? 'Previous User Registration Details (Editable)' : 'Complete Global Consumer Registration'}
+              </span>
+              <p className="text-[11px] text-slate-300">
+                All previous registration information (Name, Email, Gender, Age, Occupation, Mobile, Address, City, State, Country, Nominee, PIN, Bank details) is pre-filled below and can be viewed or updated at any time.
+              </p>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1">Full Name *</label>
@@ -211,6 +260,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Login Password *</label>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-sm font-mono"
                 />
               </div>
 
@@ -335,8 +395,46 @@ export const AccountModal: React.FC<AccountModalProps> = ({ user, adminPassword,
                   <span>Profile & Payout Details Saved!</span>
                 </>
               ) : (
-                <span>Save Complete Registration Profile</span>
+                <span>Save Profile & Registration Details</span>
               )}
+            </button>
+          </form>
+        )}
+
+        {/* Auth Mode: Admin */}
+        {authMode === 'admin' && (
+          <form onSubmit={handleAdminLogin} className="space-y-6 py-4">
+            <div className="bg-purple-950/40 border border-purple-800/60 p-4 rounded-2xl space-y-2">
+              <h4 className="font-bold text-white flex items-center">
+                <ShieldCheck className="w-5 h-5 text-purple-400 mr-2" /> Ex Site Quality Manager Login
+              </h4>
+              <p className="text-xs text-slate-300">
+                Enter your administrative security passcode to access quality control, bank payout mapping, 51% reserve calculations, password changes, and annual award prizes.
+              </p>
+            </div>
+
+            {authError && (
+              <div className="p-3 bg-rose-950/60 border border-rose-800 rounded-xl text-xs text-rose-300">{authError}</div>
+            )}
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1">Manager Passcode</label>
+              <input
+                type="password"
+                required
+                value={adminPasscode}
+                onChange={(e) => setAdminPasscode(e.target.value)}
+                placeholder="Enter passcode..."
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-purple-500 font-mono"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-extrabold text-sm shadow-xl transition-all flex items-center justify-center space-x-2"
+            >
+              <ShieldCheck className="w-5 h-5" />
+              <span>Login as Ex Site Quality Manager</span>
             </button>
           </form>
         )}

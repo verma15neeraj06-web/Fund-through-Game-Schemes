@@ -168,14 +168,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Account Profile / Admin Button */}
             <button
               onClick={onOpenAccount}
-              className="flex items-center space-x-2 p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all"
-              title="Account & Bank Settings / Admin Login"
+              className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all"
+              title="Account Profile & Profile Settings"
             >
               <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-slate-950 text-sm ${
                 user.role === 'admin' ? 'bg-purple-500 text-white' : 'bg-gradient-to-tr from-amber-500 to-emerald-500'
               }`}>
                 {user.role === 'admin' ? <ShieldCheck className="w-5 h-5 text-white" /> : (user.name ? user.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />)}
               </div>
+              <span className="text-xs font-bold text-white hidden sm:inline-block truncate max-w-[140px]">
+                {user.role === 'admin' ? 'Ex Quality Manager' : user.name || 'Consumer'}
+              </span>
             </button>
 
             {/* Logout Button */}
