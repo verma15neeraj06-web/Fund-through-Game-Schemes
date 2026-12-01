@@ -1,0 +1,6 @@
+{
+  "name": "CoinStream Arcade & Payouts",
+  "description": "Play casual games, earn real coins, and receive direct bank payouts upon reaching reward thresholds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
