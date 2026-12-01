@@ -53,7 +53,7 @@ async function startServer() {
 
       const data = JSON.parse(response.text || '[]');
       res.json({ trivia: data });
-    } catch (error: any) {
+    } catch (error) {
       console.error('Gemini Trivia Error:', error);
       res.status(500).json({ error: error.message || 'Failed to generate trivia' });
     }
@@ -77,7 +77,7 @@ async function startServer() {
 
       const tips = JSON.parse(response.text || '[]');
       res.json({ tips });
-    } catch (error: any) {
+    } catch (error) {
       console.error('Gemini Coach Error:', error);
       res.status(500).json({ error: error.message || 'Failed to generate advice' });
     }
