@@ -368,7 +368,7 @@ export default function App() {
           <AwardsSection awards={awards} />
         )}
 
-        {(activeTab === 'admin' || user.role === 'admin') && (
+        {activeTab === 'admin' && user.role === 'admin' ? (
           <AdminDashboard
             payouts={payouts}
             awards={awards}
@@ -382,7 +382,18 @@ export default function App() {
             onAddAward={handleAddAward}
             onAdminWithdraw={handleAdminWithdraw}
           />
-        )}
+        ) : activeTab === 'admin' && user.role !== 'admin' ? (
+          <div className="max-w-md mx-auto my-20 p-8 bg-slate-900 border border-slate-800 rounded-3xl text-center space-y-4 shadow-2xl">
+            <h3 className="text-xl font-black text-white">Owner / Manager Authorization Required</h3>
+            <p className="text-slate-400 text-xs">Only the authorized Ex Site Quality Manager can execute administrative modifications and access this portal.</p>
+            <button
+              onClick={() => setShowAccount(true)}
+              className="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow transition-all"
+            >
+              Login as Ex Site Quality Manager
+            </button>
+          </div>
+        ) : null}
       </main>
 
       {showCoach && (
